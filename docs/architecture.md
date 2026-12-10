@@ -138,4 +138,4 @@ slots, so the checker is exact about which conjugation of which verb has been ta
 **Book 3 (lessons 1-15 authored).** The generator now covers the passive voice and the active/passive participles (nouns, stored under their own
 marker). Book 3 is taught in Arabic and is largely case-parsing, which is not part of conversation: the tables keep only constructions a learner
 can say. The vocabulary checker also learned `هل` (taught in Book 3 lesson 2, so the prompt allows it from there), stacked noun suffixes
-(أخواك), and لـ / فـ before exact-listed verbs. Prompt size is the main scaling concern (see the README's known limitations).
+(أخواك), and لـ / فـ before exact-listed verbs. Prompt size was the main scaling concern; it is handled by giving grammar in full only for the 8 most recent lessons and by title for earlier ones (~15k tokens at Book 3 lesson 15, down from ~27k, with unchanged leak rates).

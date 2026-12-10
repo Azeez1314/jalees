@@ -264,9 +264,11 @@ It is a deliberately small experiment, not a finished feature: it exists to find
 
 - **Content is Books 1-2 (54 lessons) and Book 3 lessons 1-15 (of 34)**. Book 3 lessons 16-34 are mostly the derived verb forms II-X
   (the generator covers Forms I, IV and VIII today), then the finer points of syntax; they are the next content step.
-- **The buddy's prompt is large** (~27k tokens by Book 3 lesson 15, because it lists every allowed word). It works on a 128k-token model and OpenAI
-  caches the repeated prefix, but it will not scale to Book 5: the plan is to list only the recent lessons' words in full and rely on the code-side
-  check for the rest.
+- **The buddy's prompt is kept compact.** It lists every allowed word (the constraint), but grammar is given in full only for the 8 most recent
+  lessons and by one-line title for the rest (`grammarForPrompt` in `content/lessons.ts`): ~27k tokens at Book 3 lesson 15 became ~15k, and it
+  grows by roughly 150-200 tokens per added lesson. Leak and retry rates were unchanged on 360 test turns (Book 3: 58/150 retried, 2 leaks after
+  the guard, against 67 and 3 before). If it ever needs to shrink further, the next candidates are the noun-gender list (~2k tokens) and the
+  verb list.
 - **The vocabulary checker is a heuristic.** Without diacritics some forms collide (اجلس "sit!" / أجلس "I sit"; نمت "I slept" / "we did not die"),
   verb forms of different persons can share a spelling, and the yes/no أ is stripped from any word. Treat flagged and unflagged replies as signals,
   not proof. On ordinary learner input about 2% of buddy turns still contain an out-of-lesson word after the guard; on deliberately tempting input

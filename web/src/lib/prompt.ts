@@ -1,5 +1,5 @@
 import { cumulativeGenders } from "@/content/genders";
-import { FAR_FEMININE_FROM, FEMININE_FROM, cumulativeGrammar, cumulativeVerbLemmas, cumulativeVerbs, cumulativeVocab, describePosition, normalizeArabic, praisePhrases, unlockedSlots } from "@/content/lessons";
+import { FAR_FEMININE_FROM, FEMININE_FROM, cumulativeVerbLemmas, grammarForPrompt, cumulativeVerbs, cumulativeVocab, describePosition, normalizeArabic, praisePhrases, unlockedSlots } from "@/content/lessons";
 import type { Person, Tense, VerbSlot } from "@/content/types";
 
 export const ERROR_TYPES = [
@@ -27,9 +27,11 @@ export function buildBuddySystemPrompt(
 ): string {
   const allowedVocab = cumulativeVocab(lessonNo);
   const vocab = [...allowedVocab].filter((w) => !w.startsWith("@")).join("، ");
-  const grammar = cumulativeGrammar(lessonNo)
-    .map((g) => `- ${g}`)
-    .join("\n");
+  const grammarParts = grammarForPrompt(lessonNo);
+  const grammar =
+    (grammarParts.earlier.length
+      ? `Everything taught in earlier lessons is allowed (listed by lesson title):\n${grammarParts.earlier.map((g) => `- ${g}`).join("\n")}\n\nThe most recent lessons, in detail:\n`
+      : "") + grammarParts.recent.map((g) => `- ${g}`).join("\n");
 
   const genders = cumulativeGenders(lessonNo);
 
@@ -44,7 +46,7 @@ ${yesNoRule(allowedVocab)}
 ALLOWED VOCABULARY (cumulative through ${describePosition(lessonNo)}):
 ${vocab}
 
-ALLOWED GRAMMAR (cumulative through ${describePosition(lessonNo)}):
+ALLOWED GRAMMAR (everything through ${describePosition(lessonNo)}):
 ${grammar}
 
 NOUN GENDER (use this to judge agreement — do not rely on your own guess):

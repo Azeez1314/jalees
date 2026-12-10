@@ -146,3 +146,19 @@ export function cumulativeGrammar(uptoLesson: number): string[] {
     .filter((l) => l.position <= uptoLesson)
     .flatMap((l) => l.newGrammar);
 }
+
+/**
+ * The grammar section of the buddy's prompt, kept small. The full notes of every lesson were ~15k tokens by Book 3 (more than half the
+ * prompt) and the model does not need the detail of old lessons to stay inside them: the vocabulary list and the code-side checks do
+ * the constraining. So the most recent `recent` lessons are given in full and every earlier lesson only by its one-line title, which
+ * still tells the model what that lesson covers. Returns lines ready to join with newlines.
+ */
+export const RECENT_GRAMMAR_LESSONS = 8;
+export function grammarForPrompt(uptoLesson: number, recent: number = RECENT_GRAMMAR_LESSONS): { earlier: string[]; recent: string[] } {
+  const through = lessons.filter((l) => l.position <= uptoLesson);
+  const cut = Math.max(0, through.length - recent);
+  return {
+    earlier: through.slice(0, cut).map((l) => `Book ${l.book}, Lesson ${l.lessonNo}: ${l.title}`),
+    recent: through.slice(cut).flatMap((l) => l.newGrammar),
+  };
+}

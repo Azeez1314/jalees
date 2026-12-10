@@ -1,6 +1,6 @@
 // Offline checks on the lesson tables themselves: gating of verbs / affixes / feminine forms, and the gender tables.
 // Run: npm run check:lessons
-import { FAR_FEMININE_FROM, FEMININE_FROM, cumulativeVerbs, cumulativeVocab, describePosition, lessons, normalizeArabic, positionOf } from "@/content/lessons";
+import { FAR_FEMININE_FROM, FEMININE_FROM, RECENT_GRAMMAR_LESSONS, cumulativeVerbs, cumulativeVocab, describePosition, grammarForPrompt, lessons, normalizeArabic, positionOf } from "@/content/lessons";
 import { cumulativeGenders, nounGenders } from "@/content/genders";
 import { checkVocab } from "@/lib/vocab";
 import { buildBuddySystemPrompt } from "@/lib/prompt";
@@ -229,6 +229,21 @@ no("مَهْمَا تَقُلْ", B3(14), "مهما before lesson 15");
 ok("إِنْ تَدْرُسْ تَنْجَحْ. مَهْمَا تَقُلْ نَسْمَعْ. مَنْ جَاءَ فَلَا يَدْخُلْ حَتَّى يَسْتَأْذِنَ", B3(15), "conditions with the jussive");
 check(!buildBuddySystemPrompt(B3(15), "g").includes("@"), "no markers leak into the lesson-15 prompt");
 check(buildBuddySystemPrompt(B3(4), "g").includes("participle") && buildBuddySystemPrompt(B3(3), "g").includes("passive past"), "the prompt describes the passive (lesson 3) and the participles (lesson 4)");
+
+
+// ---- prompt size: the grammar section is compact (recent lessons in full, earlier ones by title) -------------------------------
+{
+  const last = lessons[lessons.length - 1].position;
+  const full = buildBuddySystemPrompt(last, "g");
+  const tokens = Math.round(full.length / 2.2); // rough: Arabic-heavy text is ~2.2 characters per token
+  check(tokens < 20000, `the prompt at the last lesson stays under ~20k tokens (about ${tokens})`);
+  const grammar = grammarForPrompt(last);
+  check(grammar.recent.length > 0 && grammar.earlier.length === last - RECENT_GRAMMAR_LESSONS, `grammar: the ${RECENT_GRAMMAR_LESSONS} most recent lessons in full, ${last - RECENT_GRAMMAR_LESSONS} earlier ones by title`);
+  check(full.includes(lessons[0].title) && !full.includes(lessons[0].newGrammar[0]), "an early lesson appears by its title, not its full notes");
+  check(full.includes(lessons[last - 1].newGrammar[0]), "the newest lesson's notes are in full");
+  const mid = buildBuddySystemPrompt(positionOf(1, 5), "g");
+  check(mid.includes(lessons[0].newGrammar[0]) && !mid.includes("listed by lesson title"), "a short course (fewer lessons than the window) shows every lesson in full");
+}
 
 // ---- gender tables ---------------------------------------------------------------------------------------------
 const key = (w: string) => normalizeArabic(w).replace(/^ال(?=.)/, "");
